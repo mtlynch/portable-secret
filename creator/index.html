@@ -238,9 +238,23 @@ const saltHex    = "${encryption.salt}"
 const ivHex      = "${encryption.iv}"
 const cipherHex  = "${encryption.cipher}"`
 
-      secretPage = pageTemplate
-      secretPage = secretPage.replaceAll("{{PASSWORD_HINT}}", passwordHint)
-      secretPage = secretPage.replaceAll("{{VALUES}}", values)
+      // Parse the template as a DOM document
+      const parser = new DOMParser()
+      const doc = parser.parseFromString(pageTemplate, 'text/html')
+
+      // Set password hint using DOM manipulation
+      const passwordHintElement = doc.getElementById('password-hint-content')
+      if (passwordHintElement) {
+        passwordHintElement.textContent = passwordHint
+      }
+
+      // Dynamically create and append configuration script element
+      const configScriptElement = doc.createElement('script')
+      configScriptElement.textContent = values
+      doc.body.appendChild(configScriptElement)
+
+      // Serialize the modified DOM back to HTML string
+      const secretPage = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML
 
       var blob = new Blob([secretPage], {'type':'text/html'});
       document.getElementById("target_link").setAttribute("href", window.URL.createObjectURL(blob))
